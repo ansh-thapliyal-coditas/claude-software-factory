@@ -1,0 +1,7 @@
+{
+  "name": "factory-core",
+  "version": "0.1.0",
+  "description": "Software Factory core: technology-neutral /factory-* workflows, shared agents and skills, deterministic gate runner, safety hooks.",
+  "author": { "name": "Software Factory maintainers" },
+  "keywords": ["workflow", "quality-gates", "code-review", "safety"]
+}

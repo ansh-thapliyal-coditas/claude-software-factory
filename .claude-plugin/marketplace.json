@@ -1,0 +1,22 @@
+{
+  "name": "software-factory",
+  "owner": { "name": "Software Factory maintainers" },
+  "metadata": { "description": "AI-powered Software Factory for Claude Code: generic workflows plus technology profiles." },
+  "plugins": [
+    {
+      "name": "factory-core",
+      "source": "./plugins/factory-core",
+      "description": "Technology-neutral core: /factory-* workflows, shared agents and skills, gate runner, safety hooks."
+    },
+    {
+      "name": "factory-java",
+      "source": "./plugins/factory-java",
+      "description": "Java 21 + Spring Boot profile (Maven/Gradle, PostgreSQL, Liquibase, Redis, Docker modules). Requires factory-core."
+    },
+    {
+      "name": "factory-angular",
+      "source": "./plugins/factory-angular",
+      "description": "Angular frontend profile. Requires factory-core."
+    }
+  ]
+}

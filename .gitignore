@@ -1,0 +1,5 @@
+# Evidence from validation runs stays local: it contains machine paths and full session transcripts.
+# docs/validation-report.md is the committed record; the scenarios regenerate the evidence.
+tests/validation/evidence/
+# Factory run folders created when working on this repo
+.factory/runs/
