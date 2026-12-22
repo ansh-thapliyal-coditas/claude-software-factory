@@ -1,0 +1,23 @@
+version: 1
+project: angular-app
+profiles: [angular]
+modules: []
+paths:
+  angular: ./
+versions:
+  angular: "21.2.27"
+  typescript: "5.9.3"
+  vitest: "4.1.12"
+main_branch: main
+gates:
+  secret-scan: { command: "factory:secret-scan", required: true }
+  angular-build: { command: "npm run build", required: true }
+  angular-lint: { command: "npm run lint", required: true }
+  angular-test: { command: "npm test -- --watch=false", required: true }
+  angular-coverage: { command: "npm test -- --watch=false --coverage", skip: "no Vitest coverage provider installed (@vitest/coverage-v8)" }
+  angular-audit: { command: "npm audit --omit=dev --audit-level=high", required: false }
+approvals:
+  schema_changes: true
+  new_dependencies: true
+  public_api_changes: true
+  security_sensitive: true

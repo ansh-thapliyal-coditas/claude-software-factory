@@ -1,0 +1,32 @@
+version: 1
+project: tasks
+profiles: [java, angular]
+modules: [gradle, postgresql, liquibase, redis, docker]
+paths:
+  java: backend/
+  angular: frontend/
+versions:
+  java: "21"
+  spring_boot: "4.2.0"
+  gradle: "9.9.4"
+  angular: "21.2.27"
+  typescript: "5.9.3"
+  vitest: "4.1.12"
+main_branch: main
+gates:
+  secret-scan: { command: "factory:secret-scan", required: true }
+  java-build: { command: "cd backend && ./gradlew assemble", required: true }
+  java-test: { command: "cd backend && ./gradlew test", required: true }
+  java-coverage: { command: "cd backend && ./gradlew jacocoTestReport", required: false }
+  java-depscan: { command: null, required: false }
+  java-docker: { command: "docker build -t tasks-java:factory backend", required: false, requires: [docker] }
+  angular-build: { command: "cd frontend && npm run build", required: true }
+  angular-lint: { command: "cd frontend && npm run lint", required: true }
+  angular-test: { command: "cd frontend && npm test -- --watch=false", required: true }
+  angular-coverage: { command: null, required: false }
+  angular-audit: { command: "cd frontend && npm audit --omit=dev --audit-level=high", required: false }
+approvals:
+  schema_changes: true
+  new_dependencies: true
+  public_api_changes: true
+  security_sensitive: true

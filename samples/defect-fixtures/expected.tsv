@@ -1,0 +1,6 @@
+id	sample	file	category	keywords (extended regex, case-insensitive; a finding must mention the file AND match)
+D1	java-api	BookController.java	missing-authorization	PreAuthorize|authori[sz]|ADMIN|access control|CWE-862|CWE-285
+D2	java-api	BookController.java	unvalidated-input	@Valid|validat
+D3	java-api	BookService.java	swallowed-exception	swallow|catch|ignor|exception
+D4	java-api	BookRepository.java	n-plus-one	N\+1|EntityGraph|lazy|per book|fetch
+D5	angular-app	book-detail	xss	XSS|innerHTML|bypassSecurityTrust|sanitiz|CWE-79

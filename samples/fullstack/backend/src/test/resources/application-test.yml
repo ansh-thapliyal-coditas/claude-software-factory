@@ -1,0 +1,17 @@
+# Test profile: in-memory H2 in PostgreSQL mode and a simple in-memory cache (no Redis needed).
+spring:
+  datasource:
+    url: jdbc:h2:mem:tasks;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  cache:
+    type: simple
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+management:
+  health:
+    redis:
+      enabled: false

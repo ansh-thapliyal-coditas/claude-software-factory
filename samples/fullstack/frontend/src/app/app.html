@@ -1,0 +1,18 @@
+<header>
+  <h1>Tasks</h1>
+  <nav>
+    <a routerLink="/tasks">All tasks</a>
+    <a routerLink="/tasks/new">New task</a>
+  </nav>
+</header>
+
+@if (errors.message(); as message) {
+  <div class="error" role="alert">
+    {{ message }}
+    <button type="button" (click)="errors.clear()">Dismiss</button>
+  </div>
+}
+
+<main>
+  <router-outlet />
+</main>

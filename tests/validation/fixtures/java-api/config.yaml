@@ -1,0 +1,22 @@
+version: 1
+project: library-api
+profiles: [java]
+modules: [maven, postgresql, liquibase]
+paths:
+  java: ./
+versions:
+  java: "21"
+  spring_boot: "4.2.0"
+main_branch: main
+gates:
+  secret-scan: { command: "factory:secret-scan", required: true }
+  java-build: { command: "./mvnw -B -DskipTests package", required: true }
+  java-test: { command: "./mvnw -B test", required: true }
+  java-integration-test: { command: "./mvnw -B verify", required: true }
+  java-coverage: { command: "./mvnw -B jacoco:check", required: false }
+  java-depscan: { command: null, required: false }
+approvals:
+  schema_changes: true
+  new_dependencies: true
+  public_api_changes: true
+  security_sensitive: true

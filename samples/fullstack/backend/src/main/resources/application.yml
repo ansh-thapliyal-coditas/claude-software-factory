@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: tasks-api
+  datasource:
+    # No default credentials: supply DB_USERNAME / DB_PASSWORD via the environment.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tasks}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  cache:
+    type: redis
+    cache-names: tasks
+
+app:
+  cache:
+    ttl: ${CACHE_TTL:10m}
+  cors:
+    allowed-origins: http://localhost:4200
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,31 @@
+<section>
+  <h2>Tasks</h2>
+
+  <label for="status-filter">Status</label>
+  <select id="status-filter" (change)="onFilterChange($any($event.target).value)">
+    <option value="">All</option>
+    @for (status of statuses; track status) {
+      <option [value]="status">{{ status }}</option>
+    }
+  </select>
+
+  <a routerLink="/tasks/new">New task</a>
+
+  @if (loading()) {
+    <p>Loading...</p>
+  } @else {
+    <ul>
+      @for (task of tasks(); track task.id) {
+        <li>
+          <strong>{{ task.title }}</strong> ({{ task.status }})
+          @if (task.dueDate) {
+            - due {{ task.dueDate }}
+          }
+          <button type="button" (click)="remove(task)">Delete</button>
+        </li>
+      } @empty {
+        <li>No tasks found.</li>
+      }
+    </ul>
+  }
+</section>

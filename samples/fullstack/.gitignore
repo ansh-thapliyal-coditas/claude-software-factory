@@ -1,0 +1,15 @@
+# Backend (Gradle)
+build/
+.gradle/
+
+# Frontend (Angular / npm)
+node_modules/
+dist/
+.angular/
+coverage/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

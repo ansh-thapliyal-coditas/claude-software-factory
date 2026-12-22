@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(factory-gates *)",
+      "Bash(factory-secret-scan *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_ed25519*)",
+      "Read(**/credentials*)",
+      "Read(**/secrets.*)",
+      "Read(**/*.tfvars)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(**/*.pem)",
+      "Edit(**/*.key)",
+      "Edit(**/*.jks)",
+      "Edit(**/*.keystore)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(docker push *)",
+      "Bash(kubectl *)",
+      "Bash(helm *)",
+      "Bash(terraform apply *)",
+      "Bash(terraform destroy *)",
+      "Bash(rm -rf *)",
+      "Bash(rm -r *)",
+      "Bash(./mvnw deploy *)",
+      "Bash(mvn deploy *)",
+      "Bash(./mvnw release:*)",
+      "Bash(./gradlew publish *)",
+      "Bash(gradle publish *)"
+    ]
+  }
+}
