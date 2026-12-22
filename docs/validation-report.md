@@ -42,4 +42,4 @@ One counted run per sample. Five obvious defects in small diffs are a smoke test
 ## Not validated
 - **Skipped, no Docker:** Testcontainers integration tests, image builds, and anything against a real PostgreSQL or Redis.
 - **Pending manual validation:** interactive prompts and unclear replies at a checkpoint. See [manual-checklist.md](../tests/validation/manual-checklist.md).
-- **Not run:** the feature and bugfix flows on the Angular and full-stack samples; the refactor stages after approval; macOS and Linux (scripts pass under `gawk --posix` only); a normal marketplace install end to end (sessions used `--plugin-dir`; installing and disabling per project was tested once).
+- **Not run:** the feature and bugfix flows on the Angular and full-stack samples; the refactor stages after approval; macOS and Linux (scripts pass under `gawk --posix` only); a workflow from an installed copy (sessions used `--plugin-dir`; installing all three plugins from GitHub and disabling one per project were each tested once).

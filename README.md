@@ -15,12 +15,14 @@ A set of Claude Code plugins that turn a requirement, bug or review request into
 
 ## Install (once per machine)
 ```bash
-claude plugin marketplace add "<path to this repo>"
+claude plugin marketplace add ansh-thapliyal-coditas/claude-software-factory
 claude plugin install factory-core@software-factory
 claude plugin install factory-java@software-factory      # if you work on Java projects
 claude plugin install factory-angular@software-factory   # if you work on Angular projects
 ```
 Each project enables only the profiles it needs (see onboarding), so installing both is safe.
+
+To work on the factory itself, clone the repository and add the local folder instead: `claude plugin marketplace add "<path to your clone>"`.
 
 ## Use (per project)
 1. Open Claude Code in the project and run **`/factory-onboard`**.
@@ -55,3 +57,6 @@ Each run leaves a folder in `.factory/runs/<timestamp>-<command>-<slug>/` contai
 
 ## Repository
 `plugins/` holds the three plugins. `samples/` has three runnable sample projects and the defect fixtures. `tests/core/` holds the deterministic script tests and `tests/validation/` the headless Claude Code scenarios. Developer notes are in [CLAUDE.md](CLAUDE.md).
+
+## License
+[MIT](LICENSE)
