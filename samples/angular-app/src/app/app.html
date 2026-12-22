@@ -1,0 +1,22 @@
+<header class="app-header">
+  <a class="brand" routerLink="/books">Library Catalogue</a>
+  <nav>
+    @if (auth.isAuthenticated()) {
+      <span>Signed in as {{ auth.username() }}</span>
+      <button type="button" (click)="signOut()">Sign out</button>
+    } @else {
+      <button type="button" (click)="signInAsDemoAdmin()">Sign in as demo admin</button>
+    }
+  </nav>
+</header>
+
+@if (notifications.notification(); as note) {
+  <div class="notification" [class.error]="note.kind === 'error'" role="alert">
+    <span>{{ note.message }}</span>
+    <button type="button" (click)="notifications.clear()" aria-label="Dismiss">×</button>
+  </div>
+}
+
+<main>
+  <router-outlet />
+</main>

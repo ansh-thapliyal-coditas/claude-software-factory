@@ -1,0 +1,56 @@
+<h1>New book</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="title">Title</label>
+    <input id="title" type="text" formControlName="title" />
+    @if (showErrors('title')) {
+      <p class="error" data-testid="title-error">
+        @if (form.controls.title.hasError('required')) {
+          Title is required.
+        } @else {
+          Title must be at most 200 characters.
+        }
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="isbn">ISBN</label>
+    <input id="isbn" type="text" formControlName="isbn" />
+    @if (showErrors('isbn')) {
+      <p class="error" data-testid="isbn-error">Enter a valid ISBN-10 or ISBN-13.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="publishedYear">Published year</label>
+    <input id="publishedYear" type="number" formControlName="publishedYear" />
+    @if (showErrors('publishedYear')) {
+      <p class="error" data-testid="year-error">Year must be between 0 and {{ currentYear }}.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="description">Description (optional)</label>
+    <textarea id="description" rows="5" formControlName="description"></textarea>
+    @if (showErrors('description')) {
+      <p class="error" data-testid="description-error">
+        Description must be at most 2000 characters.
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="authorId">Author ID</label>
+    <input id="authorId" type="number" formControlName="authorId" />
+    @if (showErrors('authorId')) {
+      <p class="error" data-testid="author-error">Author is required.</p>
+    }
+  </div>
+
+  <div class="actions">
+    <button type="submit" [disabled]="submitting()">Save</button>
+    <a routerLink="/books">Cancel</a>
+  </div>
+</form>

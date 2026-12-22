@@ -1,0 +1,22 @@
+@let current = book();
+@if (current === undefined) {
+  <p>Loading…</p>
+} @else if (current === null) {
+  <p>This book could not be loaded.</p>
+} @else {
+  <article>
+    <h1>{{ current.title }}</h1>
+    <dl>
+      <dt>Author</dt>
+      <dd>{{ current.authorName }}</dd>
+      <dt>ISBN</dt>
+      <dd>{{ current.isbn }}</dd>
+      <dt>Published</dt>
+      <dd>{{ current.publishedYear }}</dd>
+    </dl>
+    @if (current.description) {
+      <p class="description">{{ current.description }}</p>
+    }
+  </article>
+}
+<a routerLink="/books">Back to the catalogue</a>

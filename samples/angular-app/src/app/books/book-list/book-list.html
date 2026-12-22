@@ -1,0 +1,42 @@
+<section>
+  <header class="list-header">
+    <h1>Books</h1>
+    @if (auth.isAdmin()) {
+      <a routerLink="/books/new">Add book</a>
+    }
+  </header>
+
+  <form class="search" role="search" (submit)="search($event)">
+    <label for="book-search">Search</label>
+    <input
+      id="book-search"
+      type="search"
+      name="q"
+      placeholder="Title, ISBN or author"
+      [value]="query()"
+      (input)="onQueryInput($event)"
+    />
+    <button type="submit">Search</button>
+  </form>
+
+  @if (loading()) {
+    <p>Loading…</p>
+  } @else {
+    <ul class="books">
+      @for (book of books(); track book.id) {
+        <li class="book">
+          <a [routerLink]="['/books', book.id]">{{ book.title }}</a>
+          <span class="meta">{{ book.authorName }} · {{ book.publishedYear }}</span>
+        </li>
+      } @empty {
+        <li class="empty">No books found.</li>
+      }
+    </ul>
+  }
+
+  <nav class="pagination" aria-label="Pagination">
+    <button type="button" (click)="previous()" [disabled]="!hasPrevious()">Previous</button>
+    <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+    <button type="button" (click)="next()" [disabled]="!hasNext()">Next</button>
+  </nav>
+</section>
