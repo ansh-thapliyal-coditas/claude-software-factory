@@ -1,0 +1,75 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-book-table
+      author: library-api
+      changes:
+        - createTable:
+            tableName: book
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_book
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: isbn
+                  type: VARCHAR(13)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: published_year
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(2000)
+              - column:
+                  name: author_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_book_author
+                    references: author(id)
+      rollback:
+        - dropTable:
+            tableName: book
+
+  - changeSet:
+      id: 002-create-book-isbn-unique-index
+      author: library-api
+      changes:
+        - createIndex:
+            tableName: book
+            indexName: ux_book_isbn
+            unique: true
+            columns:
+              - column:
+                  name: isbn
+      rollback:
+        - dropIndex:
+            tableName: book
+            indexName: ux_book_isbn
+
+  - changeSet:
+      id: 002-create-book-author-id-index
+      author: library-api
+      changes:
+        - createIndex:
+            tableName: book
+            indexName: ix_book_author_id
+            columns:
+              - column:
+                  name: author_id
+      rollback:
+        - dropIndex:
+            tableName: book
+            indexName: ix_book_author_id

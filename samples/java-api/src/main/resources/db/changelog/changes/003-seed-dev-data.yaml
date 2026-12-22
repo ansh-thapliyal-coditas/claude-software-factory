@@ -1,0 +1,46 @@
+# Dummy sample data for local development only (context: dev).
+databaseChangeLog:
+  - changeSet:
+      id: 003-seed-dev-data
+      author: library-api
+      context: dev
+      changes:
+        - insert:
+            tableName: author
+            columns:
+              - column: { name: name, value: "Jane Sample" }
+        - insert:
+            tableName: author
+            columns:
+              - column: { name: name, value: "John Placeholder" }
+        - insert:
+            tableName: book
+            columns:
+              - column: { name: title, value: "The Ring of Examples" }
+              - column: { name: isbn, value: "9780000000011" }
+              - column: { name: published_year, valueNumeric: 1999 }
+              - column: { name: description, value: "Dummy book used for local development." }
+              - column: { name: author_id, valueComputed: "(SELECT id FROM author WHERE name = 'Jane Sample')" }
+        - insert:
+            tableName: book
+            columns:
+              - column: { name: title, value: "Lord of the Test Data" }
+              - column: { name: isbn, value: "9780000000028" }
+              - column: { name: published_year, valueNumeric: 2005 }
+              - column: { name: description, value: "Another dummy book." }
+              - column: { name: author_id, valueComputed: "(SELECT id FROM author WHERE name = 'Jane Sample')" }
+        - insert:
+            tableName: book
+            columns:
+              - column: { name: title, value: "Placeholder Stories" }
+              - column: { name: isbn, value: "9780000000035" }
+              - column: { name: published_year, valueNumeric: 2012 }
+              - column: { name: description, value: "A third dummy book." }
+              - column: { name: author_id, valueComputed: "(SELECT id FROM author WHERE name = 'John Placeholder')" }
+      rollback:
+        - delete:
+            tableName: book
+            where: isbn IN ('9780000000011', '9780000000028', '9780000000035')
+        - delete:
+            tableName: author
+            where: name IN ('Jane Sample', 'John Placeholder')
