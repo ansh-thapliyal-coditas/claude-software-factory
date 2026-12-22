@@ -4,7 +4,7 @@ A set of Claude Code plugins that turn a requirement, bug or review request into
 
 | Plugin | What it adds |
 |---|---|
-| `factory-core` | `/factory-*` workflows; 6 shared agents (analyst, architect, test engineer, code/security/performance reviewers); 9 shared skills; gate runner; secret scanner; safety hooks. **Technology-neutral.** |
+| `factory-core` | `/factory-*` workflows; 6 shared agents (analyst, architect, test engineer, code/security/performance reviewers); 10 shared skills; gate runner; secret scanner; safety hooks. **Technology-neutral.** |
 | `factory-java` | Java 21 / Spring Boot profile: `java-engineer` agent and skills for Spring, Security, JPA/PostgreSQL, Liquibase, Redis, testing, Maven/Gradle/Docker |
 | `factory-angular` | Angular profile: `angular-engineer` agent and skills for architecture, forms/HTTP, testing, quality/security/a11y |
 
@@ -24,7 +24,15 @@ Each project enables only the profiles it needs (see onboarding), so installing 
 
 To work on the factory itself, clone the repository and add the local folder instead: `claude plugin marketplace add "<path to your clone>"`.
 
-## Use (per project)
+## Start a new project
+In an empty folder that contains the client's requirements document (Markdown, text or PDF):
+1. Run **`/factory-new requirements.md`**. It lists gaps, contradictions and questions, then writes a specification, a design and a feature backlog in `docs/`.
+2. After you approve them, it creates a small running application with tests and proposes the factory config.
+3. Commit, start a new session, and build one feature at a time with **`/factory-feature next`**.
+
+If the client changes the requirements, run `/factory-new` again with the new document: it shows the impact before it edits anything.
+
+## Use in an existing project
 1. Open Claude Code in the project and run **`/factory-onboard`**.
    - It detects the stack and proposes `.factory/config.yaml`, a `.claude/settings.json` (enabled plugins plus permission rules), and a `.gitignore` entry.
    - It writes nothing until you reply `approve`.
@@ -33,13 +41,14 @@ To work on the factory itself, clone the repository and add the local folder ins
 
 | Command | Does |
 |---|---|
-| `/factory-feature <requirement>` | ACs → design → plan → **approve** → implement → tests → gates → independent review → report → **approve** |
+| `/factory-new <document>` | requirements document → spec, design, backlog → **approve** → running skeleton with tests → **approve** |
+| `/factory-feature <requirement, next or F-ID>` | ACs → design → plan → **approve** → implement → tests → gates → independent review → report → **approve** |
 | `/factory-bugfix <issue>` | failing reproduction test → root cause → **approve** → fix → same test passes → gates → review → report |
 | `/factory-review [range]` | read-only review of your uncommitted or branch changes |
 | `/factory-test [area]` | coverage gaps → new tests (test files only) → run → report |
 | `/factory-refactor <area>` | problems → proposal plus regression tests → **approve** → change → behaviour unchanged |
 | `/factory-security [area]` / `/factory-performance [area]` | evidence-based review; fixes only if you ask |
-| `/factory-release [base]` | go / no-go from all gates and release checks |
+| `/factory-release [base]` | go / no-go from all gates and release checks; with a backlog, also which requirements are built and tested |
 
 Each run leaves a folder in `.factory/runs/<timestamp>-<command>-<slug>/` containing `plan.md`, `gates.json`, gate logs, agent results and `report.md`. **The factory never commits, pushes or merges.** It proposes a commit message and stops.
 

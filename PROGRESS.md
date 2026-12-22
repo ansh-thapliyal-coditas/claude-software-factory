@@ -1,6 +1,8 @@
 # PROGRESS
 
-## Current state (2026-12-22): all phases built, validated and committed locally (not pushed)
+## Current state (2026-12-22): version 0.2.0, new-project support added and validated
+`/factory-new`, backlog features (`/factory-feature next`), changed requirements and requirement status in `/factory-release`. Design: D9 in [docs/decisions.md](docs/decisions.md).
+
 Results and gaps: [docs/validation-report.md](docs/validation-report.md). Evidence stays local in `tests/validation/evidence/`.
 
 **Left for the user**
@@ -11,9 +13,9 @@ Results and gaps: [docs/validation-report.md](docs/validation-report.md). Eviden
 | # | Item | Status |
 |---|---|---|
 | 1 | Core works, documented, no Java/Angular logic | done. Only file-name patterns remain (`node_modules`, `target`, `.npmrc`) in the secret scanner |
-| 2 | Profiles work independently and together | **partly**: onboarding and gates on all three samples; review on Java and Angular; feature and bugfix flows on Java only |
+| 2 | Profiles work independently and together | **partly**: onboarding and gates on all three samples; review on Java and Angular; feature flow on Java and on a full-stack project; bugfix flow on Java only |
 | 3 | Onboarding activates only what applies | done (items 1–3) |
-| 4 | All nine commands work | done, except that refactor ran only up to its approval checkpoint |
+| 4 | All ten commands work | done, except that refactor ran only up to its approval checkpoint |
 | 5 | Accurate gate runner | done (item 7) |
 | 6 | Checkpoints, permission rules and hooks tested | done; interactive prompts **pending manual validation** |
 | 7 | Reports separate verified from assumed | done (`reporting` skill) |

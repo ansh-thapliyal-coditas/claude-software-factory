@@ -3,7 +3,7 @@
 All workflows live in `factory-core/skills/factory-*`. They have `disable-model-invocation: true`, so they run only when you type them. Plugin skills are namespaced: `/factory-core:factory-review` always works, and `/factory-review` works when the name is unique.
 
 ## What every workflow does
-1. **Step 0:** checks for `.factory/config.yaml`. If it is missing, the workflow replies *"No .factory/config.yaml found in <root>. Run /factory-onboard first…"* and stops, with no other action.
+1. **Step 0** (all except `/factory-onboard` and `/factory-new`): checks for `.factory/config.yaml`. If it is missing, the workflow replies *"No .factory/config.yaml found in <root>. Run /factory-onboard first…"* and stops, with no other action.
 2. Loads `workflow-protocol` and the configured profiles (`<profile>-profile`).
 3. Creates a run folder `.factory/runs/<YYYYMMDD-HHMM>-<command>-<slug>/`.
 4. For workflows that change code: **git preflight**.
@@ -26,7 +26,22 @@ All workflows live in `factory-core/skills/factory-*`. They have `disable-model-
 
 No project code changes. Unknown languages are reported as *"no factory profile installed"*.
 
-## /factory-feature `<requirement>`
+## /factory-new `<requirements document>`
+For a project that does not exist yet. The document can be Markdown, text or PDF; export Word files to PDF first.
+1. `product-analyst` reads the whole document: roles, requirements with their source, gaps, contradictions and client questions. Questions that block the design are asked now. **Requirements are never invented**; the rest of the questions stay open in the spec.
+2. `architect` drafts the design and the backlog, using each profile's **Scaffold** section and versions read from the generators.
+3. Writes `docs/spec.md`, `docs/design.md` and `docs/backlog.md`.
+4. **Checkpoint 1.** No code before you approve.
+5. Engineer agents create a minimal running skeleton with tests and no features. The gates run on the *proposed* config.
+6. **Checkpoint 2:** gate results, config and settings. After approval it writes them and proposes the first commit.
+
+Commit, start a new session, then run `/factory-feature next`.
+
+**Changed requirements:** run it again with the new document. It shows what was added, changed or removed and which features are affected, and edits the documents only after approval. Finished features are not reopened; each change becomes a new feature. It writes no code.
+
+It stops if the folder already has code but no spec: use `/factory-onboard` there.
+
+## /factory-feature `<requirement | next | F-ID>`
 1. Setup and preflight
 2. `product-analyst`: ACs, edge cases and questions. Blocking questions are asked now.
 3. `architect`: impact, design, risks, and a step plan with files per step
@@ -37,6 +52,8 @@ No project code changes. Unknown languages are reported as *"no factory profile 
 8. `code-reviewer` and `security-reviewer`, plus `performance-reviewer` when relevant. They get the diff, plan and ACs only.
 9. Fixes for blocker and major findings, then the affected gates re-run
 10. Report and **Checkpoint B** (summary plus commit message; no commit)
+
+**From the backlog:** `next` takes the first `todo` feature whose dependencies are done; `F-003` takes that one. The status in `docs/backlog.md` becomes `in-progress` after Checkpoint A and `done` after Checkpoint B, with the tests that cover it.
 
 ## /factory-bugfix `<issue>`
 1. Setup
@@ -84,6 +101,7 @@ API contracts are kept unless you authorise a change.
 ## /factory-release `[base]`
 1. Runs every gate.
 2. Reviews unreleased changes: security, configuration, migrations (with rollback), deployment artefacts, documentation.
-3. Gives **GO**, **GO WITH RISKS** or **NO-GO** with evidence. Uncommitted changes count as not releasable.
+3. With a spec and backlog: lists each requirement as built and tested, built but not tested, or not built. Anything not built or not tested limits the result to GO WITH RISKS.
+4. Gives **GO**, **GO WITH RISKS** or **NO-GO** with evidence. Uncommitted changes count as not releasable.
 
 Never tags, deploys or pushes.

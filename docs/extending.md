@@ -4,7 +4,7 @@
 Core files do not change: workflows look up `<name>-profile` for each entry in `profiles:`. The worked example is a **hypothetical** Python/FastAPI profile. It does not exist in this repository.
 
 1. **Create the plugin.** Add `plugins/factory-python/.claude-plugin/plugin.json` (copy the Java one) and an entry in `.claude-plugin/marketplace.json`.
-2. **Write the descriptor**, `skills/python-profile/SKILL.md`, with four sections:
+2. **Write the descriptor**, `skills/python-profile/SKILL.md`, with five sections:
 
    | Section | Python example |
    |---|---|
@@ -12,6 +12,7 @@ Core files do not change: workflows look up `<name>-profile` for each entry in `
    | Gates | `python-test: { command: "cd <path> && uv run pytest", required: true }`; `python-lint` only if ruff is configured; `python-depscan: { command: null, required: false }` if there is no scanner |
    | Modules | `alembic` → skill `alembic-migrations`; or state that there are none |
    | Routing | engineer agent, skills per stage, test sources (`tests/**`), single-test command (`uv run pytest tests/x.py::test_y`), permission rules (`uv publish`), approval triggers |
+   | Scaffold | `uv init`, where to read current versions, a health endpoint and its test. Leave it out if the profile is only for existing projects |
 
    Keep everything a workflow needs **in the skill body**. Separate files trigger a permission prompt (D8).
 3. **Add one engineer agent**, `agents/python-engineer.md`. Copy `java-engineer.md`: same rules and tools, without `Agent`.

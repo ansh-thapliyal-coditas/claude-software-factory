@@ -19,6 +19,7 @@ Reviewers get only the diff, the plan, the ACs and the config, never the impleme
 ## Core skills
 | Skill | Loaded by | Content |
 |---|---|---|
+| `onboarding-rules` | `/factory-onboard`, `/factory-new` | inventory, detection, config schema, settings template, what to write after approval |
 | `workflow-protocol` | every workflow | P1–P9: profiles, run folder, git preflight, stage selection, delegation brief and result format, gates, checkpoints, report, engineering rules |
 | `requirements-analysis` | product-analyst | AC writing and edge-case checklist |
 | `technical-design` | architect | design-fit rules, step-plan format, approval triggers |
@@ -33,7 +34,7 @@ Reviewers get only the diff, the plan, the ACs and the config, never the impleme
 ## Java profile skills
 | Skill | Module | Content |
 |---|---|---|
-| `java-profile` | — | descriptor: Detection, Gates, Modules, Routing |
+| `java-profile` | — | descriptor: Detection, Gates, Modules, Routing, Scaffold |
 | `java-spring-boot` | — | layering, DTOs, validation, ProblemDetail errors, transactions, Boot 3 vs 4 differences (plus `examples.md`) |
 | `spring-security` | — | method and URL authorization, password storage, CORS/CSRF, actuator |
 | `jpa-hibernate-postgres` | postgresql | entities, fetch plans, N+1, paging, indexes (plus `postgresql.md`) |
@@ -45,7 +46,7 @@ Reviewers get only the diff, the plan, the ACs and the config, never the impleme
 ## Angular profile skills
 | Skill | Content |
 |---|---|
-| `angular-profile` | descriptor: Detection, Gates, Routing (no modules yet) |
+| `angular-profile` | descriptor: Detection, Gates, Routing, Scaffold (no modules yet) |
 | `angular-architecture` | version-aware defaults, structure, signals vs RxJS, templates |
 | `angular-forms-http` | typed reactive forms, HTTP services, interceptors, guards, tokens |
 | `angular-testing` | runner-specific notes (Vitest, Karma, Jest), TestBed patterns, zoneless |

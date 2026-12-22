@@ -10,6 +10,6 @@ Three Claude Code plugins in `plugins/`. Start with `docs/architecture.md`; deci
 - `samples/` must stay green. Apply defects only through `samples/defect-fixtures/apply.sh`, on a copy.
 
 ## Checks
-- `bash tests/core/run-tests.sh`: scripts and hooks, no Claude usage. Run after any script change; `AWK_POSIX=1` checks portability.
+- `bash tests/core/run-tests.sh`: scripts and hooks, no Claude usage. Run after any script change; add `guard`, `gates`… to run one section; `AWK_POSIX=1` checks portability.
 - `claude plugin validate plugins/<name>`
 - `bash tests/validation/scenarios/<nn>-*.sh`: real sessions, uses your quota. `07` does not use Claude.

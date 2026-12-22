@@ -41,7 +41,7 @@ Format: context → decision → consequence. Phase 1 decisions were approved on
 ## D8. Workflow-critical content lives in skill bodies; scripts are reached through plugin `bin/` (2026-12-15, made during Phase 2 validation)
 - **Context:** Headless validation showed that Read calls on plugin files outside the project directory are permission-checked. `claude -p` auto-denies them, and interactive users get a prompt on first use. Workflows that began with "read `${CLAUDE_PLUGIN_ROOT}/reference/workflow-protocol.md`" stopped there, and one skipped the missing-config check. A skill body is loaded by the Skill tool without a file Read.
 - **Decision:**
-  1. The protocol and result format are in the `workflow-protocol` skill; the report template in `reporting`; the config schema and settings template in `factory-onboard`.
+  1. The protocol and result format are in the `workflow-protocol` skill; the report template in `reporting`; the config schema and settings template in `onboarding-rules` (moved out of `factory-onboard` by D9).
   2. Profile descriptors are single skill bodies.
   3. `factory-gates` and `factory-secret-scan` are plugin `bin/` executables (documented: `bin/` is added to the Bash PATH).
   4. Every workflow does its config check inline first.
@@ -51,3 +51,13 @@ Format: context → decision → consequence. Phase 1 decisions were approved on
   - Skill bodies are a little longer, but `workflow-protocol` loads once per run.
   - The optional `additionalDirectories` setting in `.claude/settings.local.json` lets users skip the prompt for supporting files. Onboarding proposes it per machine, and it is not committed.
   - This is not a §19 architecture change: the layers, the contract and the distribution are unchanged.
+
+## D9. New projects: one workflow, documents in the repository
+- **Context:** The factory could only work on code that already existed.
+- **Decision:**
+  1. `/factory-new` handles both a new project and changed requirements. There is no separate "change" command.
+  2. The spec, design and backlog are Markdown files in the project's `docs/`, under version control. No database, no tracker integration.
+  3. Technology details are in an optional **Scaffold** section of each profile. Versions come from the official generators at run time, so they do not go stale here.
+  4. Rules that `/factory-onboard` and `/factory-new` share moved to the `onboarding-rules` skill, because a workflow you start by hand cannot be called by another one.
+  5. `factory-gates --config <file>` runs the gates of a proposed config, so the skeleton is proven before that config is approved.
+- **Consequence:** No new agents. A profile without a Scaffold section still works for existing projects.

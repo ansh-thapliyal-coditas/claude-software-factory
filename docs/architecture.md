@@ -6,12 +6,12 @@
 ## 1. Layers
 | Layer | Contents | Knows about Java/Angular? |
 | --- | --- | --- |
-| **Generic core** (`factory-core` plugin) | 9 workflow skills, the `workflow-protocol` skill, 9 shared skills, 6 shared agents, gate runner, secret scanner, safety hooks | **No** |
+| **Generic core** (`factory-core` plugin) | 10 workflow skills, the `workflow-protocol` skill, 10 shared skills, 6 shared agents, gate runner, secret scanner, safety hooks | **No** |
 | **Profiles** (`factory-java`, `factory-angular`) | an engineer agent, technology skills, and a **profile descriptor skill** | Only its own technology |
 | **Modules** (maven, gradle, postgresql, liquibase, redis, docker) | sections or skills inside a profile, active only when listed in `modules:` | — |
 
 ### The profile contract
-Each profile plugin ships one skill named `<profile>-profile`. Its body has four sections:
+Each profile plugin ships one skill named `<profile>-profile`. Its body has five sections:
 
 | Section | Purpose | Used by |
 |---|---|---|
@@ -19,8 +19,9 @@ Each profile plugin ships one skill named `<profile>-profile`. Its body has four
 | **Gates** | gate lines per build tool and module, each with its precondition | `/factory-onboard` |
 | **Modules** | module → skill or section to load | every workflow |
 | **Routing** | engineer agent; skills per stage; test sources; single-test commands; permission rules; approval triggers | every workflow |
+| **Scaffold** | how to choose versions, generate a new project, its minimal content and first tests | `/factory-new` |
 
-Core workflows never name a technology. They say: *"for each profile in `profiles:`, invoke `<profile>-profile` and follow its routing for this stage"*. A new technology is a new plugin with the same four sections (worked example: [extending.md](extending.md)).
+Core workflows never name a technology. They say: *"for each profile in `profiles:`, invoke `<profile>-profile` and follow its routing for this stage"*. A new technology is a new plugin with the same sections (worked example: [extending.md](extending.md)).
 
 Why skill bodies and not supporting files (D8): reading a plugin file outside the project directory is permission-checked, so headless runs deny it and interactive runs prompt. A skill body loads through the Skill tool without a file read.
 
@@ -43,7 +44,7 @@ Software Factory/
 │   │   ├── bin/               # factory-gates, factory-secret-scan (on the Bash PATH)
 │   │   ├── hooks/hooks.json   # PreToolUse guard, PostToolUse formatter
 │   │   ├── scripts/           # run-gates.sh, secret-scan.sh, guard.sh, format.sh, lib/*.awk
-│   │   ├── skills/            # 9 factory-* workflows, workflow-protocol, 9 shared skills
+│   │   ├── skills/            # 10 factory-* workflows, workflow-protocol, 10 shared skills
 │   │   └── agents/            # 6 shared agents
 │   ├── factory-java/          # agents/java-engineer.md, skills/java-profile + 7 skills
 │   └── factory-angular/       # agents/angular-engineer.md, skills/angular-profile + 4 skills

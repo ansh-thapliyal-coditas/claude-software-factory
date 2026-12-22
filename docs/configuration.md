@@ -1,6 +1,6 @@
 # Configuration: `.factory/config.yaml`
 
-Written by `/factory-onboard` after approval. Edit it by hand when the stack or the gates change. `factory-gates --check .factory/config.yaml` validates the `gates:` and `formatters:` blocks.
+Written by `/factory-onboard` or `/factory-new` after approval. Edit it by hand when the stack or the gates change. `factory-gates --check .factory/config.yaml` validates the `gates:` and `formatters:` blocks. `factory-gates --config <file> <run-dir>` runs the gates of another file, for example a proposed config.
 
 ```yaml
 version: 1
