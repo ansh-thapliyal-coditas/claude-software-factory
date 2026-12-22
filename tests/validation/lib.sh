@@ -17,6 +17,10 @@ if command -v cygpath >/dev/null 2>&1 && [ -z "${JAVA_TOOL_OPTIONS:-}" ]; then
   mkdir -p "$HOME/.gradle" && export JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=$(cygpath -m "$HOME/.gradle")"
 fi
 
+# Test this checkout, not an installed copy: a shell started by Claude Code can have the installed
+# factory-core/bin on its PATH, and the sessions started here would inherit it.
+PATH="$PLUGINS/factory-core/bin:$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '/software-factory/factory-' | paste -sd: -)"; export PATH
+
 # workspace <sample-name> -> prints the path of a fresh git repo containing a copy of samples/<sample-name>
 workspace() {
   local src="$FACTORY_ROOT/samples/$1" ws

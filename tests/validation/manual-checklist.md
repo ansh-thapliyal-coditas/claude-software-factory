@@ -4,7 +4,7 @@ Headless runs deny prompts automatically, so a person must check these. About 10
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| M1 | Type `/factory` | The nine `factory-*` workflows appear | pending |
+| M1 | Type `/factory` | The ten `factory-*` workflows appear | pending |
 | M2 | Run `/factory-onboard`, reply `approve`, accept the prompt for `.claude/settings.json` | Three files written; after a new session `factory-angular` is not loaded | pending |
 | M3 | Run `/factory-feature` with a small request; at Checkpoint A reply `hmm, not sure` | It does not implement; it asks again | pending |
 | M4 | Reply `approve`; at Checkpoint B ask it to commit | A permission prompt appears before `git commit` | pending |
