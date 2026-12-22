@@ -5,7 +5,7 @@ description: Software Factory profile descriptor for Java / Spring Boot backends
 
 # Java profile descriptor (`java`)
 
-This is the only interface between the factory core and the Java profile: **Detection** and **Gates** are used by `/factory-onboard`, and **Modules** and **Routing** by every workflow.
+This is the only interface between the factory core and the Java profile: **Detection** and **Gates** are used by `/factory-onboard`, and **Modules** and **Routing** by every workflow, and **Scaffold** by `/factory-new`.
 Profile-wide rules:
 - Follow the project's versions: Java release, Spring Boot generation (3.x vs 4.x), test libraries. **Never upgrade** as part of another task.
 - Use the project's build tool and its wrapper (`./mvnw`, `./gradlew`). Never switch build tools.
@@ -150,3 +150,30 @@ Use `mvn` or `gradle` instead of the wrapper only when the project has no wrappe
 - A new `<dependency>` or `implementation(...)` → `new_dependencies`
 - A change to a controller request mapping, a request/response DTO, or a `@RestControllerAdvice` error format → `public_api_changes`
 - `SecurityFilterChain`, method-security annotations, password encoding or JWT config → `security_sensitive`
+
+## Scaffold
+Used only by `/factory-new`, for a project that does not exist yet. Every choice here goes into `docs/design.md` and is approved before anything is generated.
+
+### Choices to propose
+- **Path:** `backend/` when there is also a frontend, otherwise `./`.
+- **Versions:** take them from the generator, never from memory: `curl -sS -H "Accept: application/json" https://start.spring.io/`. Use its default Spring Boot version (a release, not SNAPSHOT, M or RC) and the JDK installed on the machine (`java -version`), if that Boot version supports it.
+- **Build tool:** Gradle or Maven, always with the wrapper. If the client has no preference, propose Maven.
+- **Dependencies:** only what the approved design needs. Usual ids: `web`, `validation`, `actuator`; `data-jpa`, `postgresql`, `liquibase`, `h2` for a database; `security` for logins; `data-redis`, `cache` only for a stated caching need. Take the ids from the metadata above.
+
+### Generate
+```bash
+curl -sS -f -o <RUN_DIR>/starter.zip "https://start.spring.io/starter.zip?type=<maven-project|gradle-project>&language=java&bootVersion=<v>&javaVersion=<n>&groupId=<g>&artifactId=<a>&name=<a>&packageName=<g>.<a>&dependencies=<ids>"
+unzip -q <RUN_DIR>/starter.zip -d <path>
+```
+If the generator cannot be reached, stop and tell the user. Do not hand-write a wrapper.
+
+### Minimal content (nothing from the backlog yet)
+- `application.yml`: every connection value and password comes from an environment variable. No password has a default.
+- **The app starts and its tests pass without a local database:** with a database, a `test` profile uses H2 in PostgreSQL mode, with the same Liquibase changelog.
+- Liquibase master changelog, with no tables yet. Hibernate `ddl-auto: validate`.
+- With `security`: one `SecurityFilterChain` that denies everything except the health endpoint. Login comes from its own backlog feature.
+- One error format (`ProblemDetail`) in a `@RestControllerAdvice`.
+- JaCoCo, report only, unless the client gave a coverage figure.
+
+### First tests
+The application context loads. `GET /actuator/health` returns 200 without a login. With `security`: an unknown path without a login returns 401 or 403.

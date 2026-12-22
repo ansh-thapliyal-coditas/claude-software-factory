@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # factory-gates: run the project's quality gates (see scripts/run-gates.sh).
 #   factory-gates <run-dir> [gate ...]     run gates, write <run-dir>/gates.json
+#   factory-gates --config <file> <run-dir> [gate ...]   the same, with a proposed config
 #   factory-gates --check <config-file>    validate the gates/formatters blocks only
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ "${1:-}" = "--check" ]; then

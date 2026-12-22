@@ -1,6 +1,6 @@
 {
   "name": "factory-java",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Software Factory profile for Java 21 + Spring Boot backends. Use together with factory-core.",
   "author": { "name": "Software Factory maintainers" },
   "keywords": ["java", "spring-boot", "maven", "gradle", "liquibase"]

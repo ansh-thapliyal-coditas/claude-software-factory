@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # run-gates.sh: deterministic quality-gate runner for the Software Factory.
 #
-#   run-gates.sh <run-dir> [gate-name ...]
+#   run-gates.sh [--config <file>] <run-dir> [gate-name ...]
 #
 # Reads the `gates:` block of <project>/.factory/config.yaml (project = $FACTORY_PROJECT_DIR
 # or the current directory), runs the selected gates (all when none are named) from the
 # project root, and writes <run-dir>/gates.json plus redacted logs in <run-dir>/gate-logs/.
+#
+# --config reads another file instead (a proposed config that is not approved yet).
 #
 # Per gate status:
 #   skipped         `skip: "<reason>"` is set, or a `requires:` executable is not on PATH
@@ -23,10 +25,12 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB="$HERE/lib"
 
-[ $# -ge 1 ] || { echo "usage: run-gates.sh <run-dir> [gate-name ...]" >&2; exit 64; }
-RUN_DIR="$1"; shift
+usage() { echo "usage: run-gates.sh [--config <file>] <run-dir> [gate-name ...]" >&2; exit 64; }
 PROJECT_DIR="${FACTORY_PROJECT_DIR:-$PWD}"
-CONFIG="$PROJECT_DIR/.factory/config.yaml"
+CONFIG_NAME=.factory/config.yaml; CONFIG="$PROJECT_DIR/$CONFIG_NAME"
+if [ "${1:-}" = "--config" ]; then [ $# -ge 2 ] || usage; CONFIG_NAME="$2"; CONFIG="$2"; shift 2; fi
+[ $# -ge 1 ] || usage
+RUN_DIR="$1"; shift
 [ -f "$CONFIG" ] || { echo "run-gates: $CONFIG not found. Run /factory-onboard first." >&2; exit 3; }
 
 records="$(awk -v block=gates -v allowed="command,required,requires,manual,skip" -f "$LIB/flowmap.awk" "$CONFIG")" || exit 3
@@ -123,7 +127,7 @@ cat >"$RUN_DIR/gates.json" <<EOF
 {
   "schema": 1,
   "generated_by": "factory-core/scripts/run-gates.sh",
-  "config": ".factory/config.yaml",
+  "config": $(js "$CONFIG_NAME"),
   "started_at": "$started",
   "finished_at": "$(now)",
   "result": "$result",

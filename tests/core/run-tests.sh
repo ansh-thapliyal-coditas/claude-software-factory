@@ -1,9 +1,21 @@
 #!/usr/bin/env bash
 # Tests for factory-core scripts: json.awk, flowmap.awk, guard.sh, secret-scan.sh,
 # run-gates.sh, format.sh. Pure bash + awk; no network, no Claude.
-#   tests/core/run-tests.sh            run with the system awk
+#   tests/core/run-tests.sh            all sections, at the same time
+#   tests/core/run-tests.sh guard      one section: lib, guard, scan, gates or format
 #   AWK_POSIX=1 tests/core/run-tests.sh  run with `gawk --posix` as awk (portability check)
 set -u
+SECTIONS="lib guard scan gates format"
+if [ $# -eq 0 ]; then
+  out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
+  for s in $SECTIONS; do bash "${BASH_SOURCE[0]}" "$s" >"$out/$s" 2>&1 & done; wait
+  for s in $SECTIONS; do cat "$out/$s"; done
+  # a section without its result line crashed: count it as a failure
+  for s in $SECTIONS; do grep "^$s: " "$out/$s" || echo "$s: 0 passed, 1 failed"; done |
+    awk '{ p += $2; f += $4 } END { printf "core tests: %d passed, %d failed\n", p, f; exit f > 0 }'
+  exit $?
+fi
+case " $SECTIONS " in *" $1 "*) SECTION="$1" ;; *) echo "unknown section: $1 (use: $SECTIONS)" >&2; exit 64 ;; esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 S="$ROOT/plugins/factory-core/scripts"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
@@ -18,8 +30,11 @@ ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
 eq()  { if [ "$2" = "$3" ]; then ok; else bad "$1: expected [$3] got [$2]"; fi; }
 
-# ---------------------------------------------------------------- json.awk
 j() { printf '%s' "$1" | awk -v want="$2" -f "$S/lib/json.awk"; }
+jesc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+if [ $SECTION = lib ]; then
+# ---------------------------------------------------------------- json.awk
 eq "json string"  "$(j '{"a":{"b":"x\"y\\\\z"}}' a.b)" 'x"y\\z'
 eq "json nested array" "$(j '{"a":[1,{"c":"d"}]}' a.1.c)" 'd'
 eq "json number"  "$(j '{"n": 42, "t": true}' n)" '42'
@@ -53,9 +68,10 @@ case "$err" in *"config.yaml:2: unknown key 'colour'"*) ok ;; *) bad "flowmap un
 printf 'gates:\n  a:\n    command: x\n' >"$WORK/c3.yaml"
 awk -v block=gates -f "$S/lib/flowmap.awk" "$WORK/c3.yaml" >/dev/null 2>&1; eq "flowmap block style rejected" "$?" 3
 
+fi
+if [ $SECTION = guard ]; then
 # ---------------------------------------------------------------- guard.sh
 PROJ="$WORK/my project"; mkdir -p "$PROJ/src"
-jesc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 guard() { # guard <tool> <field> <value> [cwd]
   local cwd="${4:-$PROJ}"
   printf '{"session_id":"t","cwd":"%s","hook_event_name":"PreToolUse","tool_name":"%s","tool_input":{"%s":"%s"}}' \
@@ -145,6 +161,8 @@ guard_results
 # malformed input fails closed
 printf 'not json' | bash "$S/guard.sh" 2>/dev/null; eq "guard malformed input blocks" "$?" 2
 
+fi
+if [ $SECTION = scan ]; then
 # ---------------------------------------------------------------- secret-scan.sh
 SC="$WORK/scan"; mkdir -p "$SC/src" "$SC/node_modules/x"
 cat >"$SC/src/app.yml" <<'EOF'
@@ -184,6 +202,8 @@ eq "redact" "$red" "Authorization: Bearer [REDACTED:jwt]
 password=[REDACTED:secret] ok
 plain line"
 
+fi
+if [ $SECTION = gates ]; then
 # ---------------------------------------------------------------- run-gates.sh
 G="$WORK/gate project"; mkdir -p "$G/.factory"
 cat >"$G/.factory/config.yaml" <<'EOF'
@@ -219,6 +239,15 @@ sed -i.bak 's/required: false }$/required: true }/' "$G/.factory/config.yaml"
 (cd "$G" && bash "$S/run-gates.sh" "$G/.factory/runs/r4" ok depscan 2>/dev/null); eq "required not_configured exit" "$?" 2
 (cd "$WORK" && bash "$S/run-gates.sh" "$WORK/r5" 2>/dev/null); eq "missing config exit" "$?" 3
 
+# --config: gates from a proposed file, without an approved .factory/config.yaml
+mkdir -p "$WORK/newproj"; printf 'gates:\n  only: { command: "pwd > where.txt", required: true }\n' >"$WORK/proposed.yaml"
+(cd "$WORK/newproj" && bash "$S/run-gates.sh" --config "$WORK/proposed.yaml" r1 2>/dev/null); eq "proposed config exit" "$?" 0
+eq "proposed config recorded" "$(j "$(cat "$WORK/newproj/r1/gates.json")" config)" "$WORK/proposed.yaml"
+[ -f "$WORK/newproj/where.txt" ] && ok || bad "proposed config: gate did not run from the project root"
+(cd "$WORK/newproj" && bash "$S/run-gates.sh" --config 2>/dev/null); eq "proposed config usage error" "$?" 64
+
+fi
+if [ $SECTION = format ]; then
 # ---------------------------------------------------------------- format.sh
 F="$WORK/fmt"; mkdir -p "$F/.factory" "$F/web"
 fmt() { printf '{"cwd":"%s","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$(jesc "$F")" "$(jesc "$1")" | CLAUDE_PROJECT_DIR="$F" bash "$S/format.sh" 2>/dev/null; }
@@ -231,5 +260,6 @@ rm -f "$F/fmt.out"; fmt "$F/other.java"; [ -f "$F/fmt.out" ] && bad "format ran 
 printf 'formatters:\n  web: { match: "*", command: "exit 9" }\n' >"$F/.factory/config.yaml"
 fmt "$F/web/a.ts"; eq "format failure is non-blocking" "$?" 1
 
-echo "core tests: $pass passed, $fail failed"
+fi
+echo "$SECTION: $pass passed, $fail failed"
 [ $fail -eq 0 ]

@@ -5,7 +5,7 @@ description: Software Factory profile descriptor for Angular frontends (profile 
 
 # Angular profile descriptor (`angular`)
 
-This is the only interface between the factory core and the Angular profile: **Detection** and **Gates** are used by `/factory-onboard`, and **Routing** by every workflow.
+This is the only interface between the factory core and the Angular profile: **Detection** and **Gates** are used by `/factory-onboard`, **Routing** by every workflow, and **Scaffold** by `/factory-new`.
 Profile-wide rules:
 - **Follow the Angular version and patterns the project already uses**: NgModules vs standalone, zone.js vs zoneless, signals vs RxJS state, the control-flow syntax, and the test runner. **Never upgrade** Angular, TypeScript or tooling as part of another task. No `ng update` without approval.
 - Use the project's package manager, as shown by its lockfile: `package-lock.json` → npm, `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn. The templates below use npm; substitute as needed.
@@ -87,3 +87,27 @@ Tests: `angular-test`, `angular-coverage` · dependency scan: `angular-audit` ·
 
 ### Approval triggers specific to Angular
 A new `dependencies` or `devDependencies` entry → `new_dependencies`. A change to route guards, interceptors, token handling or `bypassSecurityTrust*` → `security_sensitive`. A change to the shape of a request or response model used against the backend → `public_api_changes` (coordinate with the backend profile).
+
+## Scaffold
+Used only by `/factory-new`, for a project that does not exist yet. Every choice here goes into `docs/design.md` and is approved before anything is generated.
+
+### Choices to propose
+- **Path:** `frontend/` when there is also a backend, otherwise `./`.
+- **Version:** never from memory. `npm view @angular/cli version` gives the current release; `npm view @angular/cli@<v> engines.node` must accept the installed Node (`node -v`). If it does not, take the newest major that does from `npm view @angular/cli dist-tags` (`v<major>-lts`).
+- **Extras:** `angular-eslint` for linting. Nothing else (UI library, state library, E2E tool) unless the approved design needs it.
+
+### Generate
+```bash
+npx -y @angular/cli@<v> new <name> --directory <path> --routing --style css --ssr false --skip-git --skip-install --package-manager npm --defaults
+cd <path> && npm install && npx ng add angular-eslint@<Angular major> --skip-confirmation
+```
+Remove what the generator adds for other tools' AI assistants, if anything, and its demo page content.
+
+### Minimal content (nothing from the backlog yet)
+- An app shell: header with the product name, `<router-outlet>`, a home page and a not-found page.
+- `provideHttpClient`, with one functional error interceptor that shows a readable message.
+- With a backend: a `proxy.conf.json` that sends `/api` to `http://localhost:8080`, wired into `ng serve`.
+- `strict` and `strictTemplates` stay on.
+
+### First tests
+The shell shows the product name. An unknown URL shows the not-found page. The error interceptor turns a failed request into a message.

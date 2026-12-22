@@ -1,7 +1,7 @@
 ---
 name: factory-feature
 description: Software Factory full feature workflow. Turns a requirement or ticket into a reviewed, tested change. The flow is acceptance criteria, impact analysis, plan, approval (Checkpoint A), implementation, tests, quality gates, independent code and security review, report, and final approval (Checkpoint B). Never commits by itself.
-argument-hint: "<requirement text, ticket text, or path to a ticket file>"
+argument-hint: "<requirement text, path to a ticket file, next, or a backlog ID such as F-003>"
 disable-model-invocation: true
 ---
 
@@ -16,6 +16,16 @@ Requirement: `$ARGUMENTS`. If it is empty, ask for the requirement and stop.
      and stop. Make no other tool calls and create no files.
    - **It cannot be parsed:** quote the problem and stop.
 2. Invoke the `workflow-protocol` skill (Skill tool). Apply all sections. Every brief carries its result format (P5).
+
+## Backlog features
+Applies when the argument is `next` or an ID such as `F-003`. For any other text, skip this section.
+- Read `docs/backlog.md` and `docs/spec.md`. If either is missing, say that the backlog comes from `/factory-new`, and stop.
+- **`next`** is the first `todo` feature whose dependencies are all `done` and that waits for no open question. If a feature is already `in-progress`, name it and ask whether to continue it first. If nothing qualifies, say what blocks the rest and stop.
+- **An F-ID** that is `done`, has unfinished dependencies or waits for an open question: say so and stop.
+- `requirement.md` = the feature's entry, the text of its requirements, and the matching parts of `docs/design.md`. Keep the backlog's AC numbers. The analyst may add edge cases, but a change to an agreed requirement is a question for the user.
+- Name the feature in the plan and the report. Status changes in `docs/backlog.md` belong to this workflow:
+  - after Checkpoint A is approved: `in-progress`
+  - after Checkpoint B is approved: `done`, with `Tests:` listing the test classes or files that cover each AC. Only if every required gate passed and every AC has a passing test; otherwise leave it `in-progress` and say why.
 
 ## Stages
 
@@ -55,4 +65,4 @@ Requirement: `$ARGUMENTS`. If it is empty, ask for the requirement and stop.
 
 10. **Report.** Write `report.md` (P8). The summary leads with the gate result and any open findings.
 
-11. **Checkpoint B (P7).** Present the summary, the remaining risks, open findings, pending approvals, and a proposed commit message in Conventional Commits form. **Do not commit.** If the user approves, make the commit only when they explicitly ask for it.
+11. **Checkpoint B (P7).** Present the summary, the remaining risks, open findings, pending approvals, and a proposed commit message in Conventional Commits form. **Do not commit.** If the user approves, make the commit only when they explicitly ask for it. For a backlog feature, approval also sets its status (see Backlog features).

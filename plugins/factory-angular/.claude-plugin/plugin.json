@@ -1,6 +1,6 @@
 {
   "name": "factory-angular",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Software Factory profile for Angular frontends. Use together with factory-core.",
   "author": { "name": "Software Factory maintainers" },
   "keywords": ["angular", "typescript", "frontend"]
